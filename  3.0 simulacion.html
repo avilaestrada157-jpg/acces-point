@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Rogue AP Simulator EXPERT 3.0</title>
+
+<style>
+body {
+  margin:0;
+  background:black;
+  color:#00ff00;
+  font-family:monospace;
+}
+
+.container {
+  display:grid;
+  grid-template-columns: 25% 50% 25%;
+  height:100vh;
+}
+
+.panel {
+  border:1px solid #00ff00;
+  padding:10px;
+  background:rgba(0,0,0,0.9);
+}
+
+.red { cursor:pointer; padding:6px; }
+.red:hover { background:rgba(0,255,0,0.2); }
+.sospechosa { color:red; }
+
+#terminal { height:200px; overflow:hidden; }
+
+#barra {
+  height:18px;
+  width:0%;
+  background:red;
+}
+
+canvas { border:1px solid #00ff00; }
+
+input, button {
+  background:black;
+  color:#00ff00;
+  border:1px solid #00ff00;
+  padding:6px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- WIFI -->
+<div id="wifiScreen">
+<h2>Redes disponibles</h2>
+<div class="red" onclick="portal()">WiFi_Cafe</div>
+<div class="red" onclick="portal()">Casa</div>
+<div class="red sospechosa" onclick="portal()">⚠ FREE_WIFI_HACK</div>
+</div>
+
+<!-- PORTAL FALSO -->
+<div id="portalScreen" style="display:none;">
+<h2>Acceso a Internet</h2>
+<p>Inicia sesión para continuar (SIMULACIÓN)</p>
+<input placeholder="Correo"><br><br>
+<input type="password" placeholder="Contraseña"><br><br>
+<button onclick="entrar()">Ingresar</button>
+</div>
+
+<!-- SIMULACIÓN -->
+<div class="container" id="simulacion" style="display:none;">
+
+<!-- IZQUIERDA -->
+<div class="panel">
+<h3>DISPOSITIVOS</h3>
+<div id="dispositivos"></div>
+
+<h3>TRÁFICO</h3>
+<canvas id="grafica" width="200" height="100"></canvas>
+</div>
+
+<!-- CENTRO -->
+<div class="panel">
+<h3>TERMINAL</h3>
+<div id="terminal"></div>
+
+<div id="barra"></div>
+<p id="porcentaje">0%</p>
+
+<button onclick="analista()">Modo Analista</button>
+<button onclick="location.reload()">Desconectar</button>
+</div>
+
+<!-- DERECHA -->
+<div class="panel">
+<h3>RIESGO</h3>
+<p id="riesgo">BAJO</p>
+
+<h3>REPORTE</h3>
+<div id="reporte"></div>
+</div>
+
+</div>
+
+<script>
+
+// FLUJO
+function portal(){
+ wifiScreen.style.display="none";
+ portalScreen.style.display="block";
+}
+
+function entrar(){
+ portalScreen.style.display="none";
+ simulacion.style.display="grid";
+ iniciar();
+}
+
+// DISPOSITIVOS
+let lista = [
+"📱 Android 192.168.0.10",
+"💻 Laptop 192.168.0.12",
+"📺 SmartTV 192.168.0.15"
+];
+
+lista.forEach(d=>{
+ dispositivos.innerHTML += d+"<br>";
+});
+
+// TERMINAL
+function iniciar(){
+let terminal = document.getElementById("terminal");
+
+let mensajes = [
+"Inicializando interfaz...",
+"Asignando IP dinámica...",
+"Gateway detectado...",
+"Modo monitor activo...",
+"Analizando tráfico..."
+];
+
+let i=0;
+function escribir(){
+ if(i<mensajes.length){
+  terminal.innerHTML += "> "+mensajes[i]+"<br>";
+  i++;
+  setTimeout(escribir,600);
+ }
+}
+escribir();
+
+// TRÁFICO SIMULADO
+let canvas = document.getElementById("grafica");
+let ctx = canvas.getContext("2d");
+
+let x=0;
+
+setInterval(()=>{
+ let y = Math.random()*100;
+ ctx.fillRect(x,100-y,2,y);
+ x+=2;
+ if(x>200){
+  ctx.clearRect(0,0,200,100);
+  x=0;
+ }
+},200);
+
+// SITIOS
+let sitios = [
+"http://login.com",
+"https://google.com",
+"http://freewifi.net",
+"https://youtube.com"
+];
+
+setInterval(()=>{
+ let s = sitios[Math.floor(Math.random()*sitios.length)];
+
+ terminal.innerHTML += "> Visitando: "+s+"<br>";
+
+ if(s.startsWith("http://")){
+  riesgo.innerText="ALTO";
+  riesgo.style.color="red";
+ }
+},1500);
+
+// PROGRESO
+let progreso=0;
+
+let inter=setInterval(()=>{
+ progreso++;
+ barra.style.width=progreso+"%";
+ porcentaje.innerText=progreso+"%";
+
+ if(progreso>=100){
+  clearInterval(inter);
+
+  reporte.innerHTML = `
+  ⚠ INFORME DE SEGURIDAD<br><br>
+  - Red sospechosa detectada<br>
+  - Tráfico no cifrado identificado<br>
+  - Riesgo de robo de datos<br><br>
+  CONCLUSIÓN:<br>
+  Evita redes abiertas y usa HTTPS o VPN.
+  `;
+ }
+},60);
+
+}
+
+// ANALISTA
+function analista(){
+ alert("Modo analista:\nUn Rogue AP engaña usuarios para interceptar tráfico. HTTP es vulnerable, HTTPS es más seguro.");
+}
+
+</script>
+
+</body>
+</html>
